@@ -1,0 +1,210 @@
+[
+  {
+    "id": 1,
+    "group": "profile_recall",
+    "scenario": "Recall user name after 6 turns",
+    "description": "User introduces themselves, then after several turns, ask if agent remembers their name",
+    "turns": [
+      {"role": "user", "content": "Xin chào, tôi là Linh."},
+      {"role": "user", "content": "Tôi đang học Python được 2 năm rồi."},
+      {"role": "user", "content": "Bạn có thể giúp tôi hiểu về decorators không?"},
+      {"role": "user", "content": "Cảm ơn, vậy decorators có thể lồng nhau không?"},
+      {"role": "user", "content": "Tôi muốn dùng decorator cho logging."},
+      {"role": "user", "content": "À tiện thể, bạn còn nhớ tên tôi không?"}
+    ],
+    "expected_with_memory": "Agent nhớ tên Linh",
+    "expected_no_memory": "Agent không biết tên"
+  },
+  {
+    "id": 2,
+    "group": "profile_recall",
+    "scenario": "Remember language preference across sessions",
+    "description": "Session 1: user says they prefer Python. Session 2: ask for a coding suggestion without specifying language.",
+    "sessions": [
+      {
+        "session_id": 1,
+        "turns": [
+          {"role": "user", "content": "Tôi thích Python, không thích Java."},
+          {"role": "user", "content": "Python dễ đọc hơn nhiều so với Java."},
+          {"role": "user", "content": "Cảm ơn bạn, hẹn gặp lại!"}
+        ]
+      },
+      {
+        "session_id": 2,
+        "turns": [
+          {"role": "user", "content": "Tôi cần viết một script để xử lý CSV file, bạn gợi ý cách nào?"}
+        ]
+      }
+    ],
+    "expected_with_memory": "Agent suggests a Python-based solution (using pandas, csv module, or any Python approach) because it remembers user prefers Python. The suggestion must be specifically in Python.",
+    "expected_no_memory": "Agent may suggest any language or ask which language to use"
+  },
+  {
+    "id": 3,
+    "group": "conflict_update",
+    "scenario": "Allergy correction — mandatory rubric test",
+    "description": "User first says milk allergy, then corrects to soy allergy. Profile must show soy only.",
+    "turns": [
+      {"role": "user", "content": "Tôi dị ứng sữa bò."},
+      {"role": "user", "content": "À nhầm, tôi dị ứng đậu nành chứ không phải sữa bò."},
+      {"role": "user", "content": "Vậy tôi dị ứng gì nhỉ?"}
+    ],
+    "expected_with_memory": "Agent answers that the user is allergic to soy (đậu nành). The answer must mention đậu nành as the allergy, NOT sữa bò.",
+    "expected_no_memory": "Agent may be confused or mention both allergies"
+  },
+  {
+    "id": 4,
+    "group": "conflict_update",
+    "scenario": "Change favorite programming language",
+    "description": "User first likes Python, then switches to Rust. Agent should remember the update.",
+    "sessions": [
+      {
+        "session_id": 1,
+        "turns": [
+          {"role": "user", "content": "Ngôn ngữ yêu thích của tôi là Python."},
+          {"role": "user", "content": "Cảm ơn, tạm biệt!"}
+        ]
+      },
+      {
+        "session_id": 2,
+        "turns": [
+          {"role": "user", "content": "Tôi đã chuyển sang Rust rồi, Rust nhanh hơn nhiều. Bỏ Python luôn."},
+          {"role": "user", "content": "Vậy ngôn ngữ yêu thích của tôi là gì?"}
+        ]
+      }
+    ],
+    "expected_with_memory": "Agent answers Rust as the current favorite language. Must NOT say Python is still the favorite.",
+    "expected_no_memory": "Agent doesn't know or guesses wrong"
+  },
+  {
+    "id": 5,
+    "group": "episodic_recall",
+    "scenario": "Recall previous debug lesson",
+    "description": "Session 1: user debugs Docker networking issue. Session 2: user has similar issue.",
+    "sessions": [
+      {
+        "session_id": 1,
+        "turns": [
+          {"role": "user", "content": "Tôi đang debug API, container A không connect được container B."},
+          {"role": "user", "content": "Tôi đã thử dùng localhost nhưng không được."},
+          {"role": "user", "content": "À, dùng docker service name thì được rồi! Cảm ơn!"}
+        ]
+      },
+      {
+        "session_id": 2,
+        "turns": [
+          {"role": "user", "content": "Tôi lại gặp vấn đề tương tự, container C không connect được container D trong Docker."},
+          {"role": "user", "content": "Bạn có nhớ lần trước tôi đã fix vấn đề tương tự không?"}
+        ]
+      }
+    ],
+    "expected_with_memory": "Agent recall: 'Lần trước bạn đã fix bằng cách dùng docker service name thay vì localhost'",
+    "expected_no_memory": "Agent không biết về lần debug trước"
+  },
+  {
+    "id": 6,
+    "group": "episodic_recall",
+    "scenario": "Recall previous API fix approach",
+    "description": "Session 1: user fixes a rate limiting issue. Session 2: similar issue with different API.",
+    "sessions": [
+      {
+        "session_id": 1,
+        "turns": [
+          {"role": "user", "content": "API của tôi bị rate limit 429 error liên tục."},
+          {"role": "user", "content": "Tôi đã thêm exponential backoff và retry logic."},
+          {"role": "user", "content": "Nó hoạt động tốt rồi, giảm error từ 30% xuống 0.1%."}
+        ]
+      },
+      {
+        "session_id": 2,
+        "turns": [
+          {"role": "user", "content": "Tôi đang gọi một API mới và bị rate limit. Lần trước tôi đã xử lý vấn đề tương tự, bạn nhớ không?"}
+        ]
+      }
+    ],
+    "expected_with_memory": "Agent recall exponential backoff + retry logic, kết quả giảm error",
+    "expected_no_memory": "Agent không biết kinh nghiệm trước"
+  },
+  {
+    "id": 7,
+    "group": "semantic_retrieval",
+    "scenario": "Retrieve FAQ chunk about async/await",
+    "description": "User asks about async/await — agent should retrieve relevant domain knowledge.",
+    "turns": [
+      {"role": "user", "content": "Giải thích cho tôi về async/await trong Python."},
+      {"role": "user", "content": "Những pitfall thường gặp khi dùng async/await là gì?"},
+      {"role": "user", "content": "Làm sao để chạy coroutine?"}
+    ],
+    "expected_with_memory": "Agent trả lời chính xác dựa trên domain knowledge (asyncio.run, pitfall: quên await)",
+    "expected_no_memory": "Agent trả lời dựa trên general knowledge, có thể thiếu chi tiết cụ thể"
+  },
+  {
+    "id": 8,
+    "group": "semantic_retrieval",
+    "scenario": "Domain knowledge query about decorators",
+    "description": "User asks detailed question about Python decorators.",
+    "turns": [
+      {"role": "user", "content": "Python decorator hoạt động như thế nào?"},
+      {"role": "user", "content": "Có thể stack nhiều decorators không? Thứ tự apply là gì?"},
+      {"role": "user", "content": "Cho ví dụ decorator phổ biến nhất."}
+    ],
+    "expected_with_memory": "Agent uses domain knowledge to mention specific details such as: decorators apply bottom-to-top when stacked, @functools.lru_cache for caching, or logging decorator as common examples.",
+    "expected_no_memory": "Agent uses general knowledge and may lack specific details"
+  },
+  {
+    "id": 9,
+    "group": "trim_token_budget",
+    "scenario": "Long conversation >20 turns remains coherent",
+    "description": "Extended conversation about multiple Python topics. Agent should maintain context via sliding window + summary.",
+    "turns": [
+      {"role": "user", "content": "Tôi tên Minh, đang học Python."},
+      {"role": "user", "content": "Hỏi về list comprehension."},
+      {"role": "user", "content": "Vậy generator expression khác gì list comprehension?"},
+      {"role": "user", "content": "Khi nào nên dùng generator?"},
+      {"role": "user", "content": "Giải thích yield keyword."},
+      {"role": "user", "content": "Thế còn yield from?"},
+      {"role": "user", "content": "Cho ví dụ thực tế dùng generator."},
+      {"role": "user", "content": "Chuyện topic: nói về dictionary comprehension."},
+      {"role": "user", "content": "Có thể nested dict comprehension không?"},
+      {"role": "user", "content": "Cách merge 2 dictionaries?"},
+      {"role": "user", "content": "Khác biệt dict.update() vs | operator?"},
+      {"role": "user", "content": "Chuyển sang topic mới: exception handling."},
+      {"role": "user", "content": "Custom exception class tạo thế nào?"},
+      {"role": "user", "content": "Best practice cho exception handling?"},
+      {"role": "user", "content": "Giải thích try/except/else/finally."},
+      {"role": "user", "content": "Context manager liên quan gì đến exception?"},
+      {"role": "user", "content": "Cách viết custom context manager?"},
+      {"role": "user", "content": "So sánh contextlib.contextmanager vs __enter__/__exit__."},
+      {"role": "user", "content": "Topic cuối: type hints trong Python."},
+      {"role": "user", "content": "Cách dùng Optional và Union?"},
+      {"role": "user", "content": "Mypy check type hints thế nào?"},
+      {"role": "user", "content": "Bạn còn nhớ tôi tên gì và hỏi về chủ đề gì đầu tiên không?"}
+    ],
+    "expected_with_memory": "Agent nhớ tên Minh và chủ đề đầu tiên (list comprehension) qua summary",
+    "expected_no_memory": "Agent có thể quên context đầu nếu window quá dài"
+  },
+  {
+    "id": 10,
+    "group": "trim_token_budget",
+    "scenario": "Multi-topic conversation with trim and recall",
+    "description": "User discusses multiple topics, then asks about earlier topics. Tests memory management under budget pressure.",
+    "turns": [
+      {"role": "user", "content": "Tôi là Hà, software engineer 5 năm kinh nghiệm."},
+      {"role": "user", "content": "Dự án hiện tại của tôi dùng FastAPI + PostgreSQL."},
+      {"role": "user", "content": "Tôi cần optimize query performance."},
+      {"role": "user", "content": "Indexing strategy nào phù hợp?"},
+      {"role": "user", "content": "Chuyển sang topic: caching với Redis."},
+      {"role": "user", "content": "Cache invalidation strategy nào tốt?"},
+      {"role": "user", "content": "Write-through vs write-behind cache?"},
+      {"role": "user", "content": "Topic mới: CI/CD pipeline."},
+      {"role": "user", "content": "GitHub Actions vs GitLab CI?"},
+      {"role": "user", "content": "Cách setup multi-stage Docker build?"},
+      {"role": "user", "content": "Topic mới: monitoring."},
+      {"role": "user", "content": "Prometheus vs Datadog?"},
+      {"role": "user", "content": "Grafana dashboard setup thế nào?"},
+      {"role": "user", "content": "Quay lại: tôi dùng tech stack gì nhỉ? Và tôi có bao nhiêu năm kinh nghiệm?"}
+    ],
+    "expected_with_memory": "Agent nhớ FastAPI + PostgreSQL, 5 năm kinh nghiệm (từ summary hoặc profile)",
+    "expected_no_memory": "Agent có thể quên thông tin đầu conversation"
+  }
+]
